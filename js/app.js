@@ -378,7 +378,7 @@ $('#nightb').onclick = () => { if (calm) return setNight(!night); const f = $('#
 $('#card').addEventListener('click', e => { if (e.target.closest('#cardsolo')) { document.body.classList.toggle('solo'); frameInsp(); } });
 const spotM = new THREE.Mesh(new THREE.RingGeometry(.19, .25, 56), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.6, 1.2), transparent: true, opacity: 0, depthWrite: false }));   // куда приведёт клик по полу
 function animate(dt) {
-  if (extras && !calm) extras.tick(clock); BN?.tick(calm ? 9 : dt);
+  if (extras && !calm) extras.tick(clock); BN?.tick(calm ? 9 : dt); BN?.watch(dt, me.x, me.z);
   { const on = mode === 'walk' && spot && ((!touch && !hover && !hoverF && !me.walk) || flash > clock) ? 1 : 0, m = spotM.material; m.opacity = lerp(m.opacity, on * .85, 1 - Math.exp(-dt * 9)); if (spot) spotM.position.set(spot[0], .014, spot[1]); spotM.scale.setScalar(1 + .07 * Math.sin(clock * 4.5)); }
   for (const e of exhibits) { if (!e.spin) continue; e.hot = lerp(e.hot, e === hover ? 1 : 0, 1 - Math.exp(-dt * 7)); if (!calm) { if (e.full) e.spin.rotation.y += dt * .38; else e.spin.rotation.y = e.face + .42 * Math.sin(clock * .42 + e.ph); if (!e.tall) e.holder.position.y = .012 * Math.sin(clock * 1.1 + e.ph); } e.holder.scale.setScalar(e.k * (1 + (e.tall ? .02 : .1) * e.hot)); }
   if (!calm) { for (const s of shelf3.spin) { const u = s.userData; s.rotation.y = u.sway ? u.base + .4 * Math.sin(clock * .5 + u.ph) : u.base + clock * .4 + u.ph; } }
@@ -495,7 +495,7 @@ async function runMe(src) {
 }
 $('#meb').onclick = () => openMe(); $('#mex').onclick = () => show('mep', false); $('#mee').onclick = () => runMe(['img/ex1.webp', 'img/ex2.webp']);
 function setupBanners() {
-  BN = buildBanners({ scene, hallGroups, brass: extras.brass, tex: Object.fromEntries(Object.entries(TX)), onPick: k => approach(k) }); extras.picks.push(...BN.picks); BN.night(night); let on = true; try { on = localStorage.getItem('vd-ban') !== '0'; } catch { } showBanners(on, true);
+  BN = buildBanners({ scene, hallGroups, brass: extras.brass, tex: Object.fromEntries(Object.entries(TX)), onPick: k => approach(k) }); extras.picks.push(...BN.picks); BN.night(night); let on = true; try { on = localStorage.getItem('vd-ban') !== '0'; } catch { } showBanners(on, true); if (!calm) setTimeout(() => BN.live(), 900);
 }
 function showBanners(on, quiet) { BN.visible(on); for (const p of BN.picks) { const i = extras.picks.indexOf(p); if (on && i < 0) extras.picks.push(p); if (!on && i >= 0) extras.picks.splice(i, 1); } $('#banb').setAttribute('aria-pressed', on); $('#banb').setAttribute('aria-label', on ? 'Убрать баннеры' : 'Вернуть баннеры'); if (!quiet) { toast(on ? 'Баннеры снова на стенах' : 'Баннеры убраны'); try { localStorage.setItem('vd-ban', on ? '1' : '0'); } catch { } } }
 $('#banb').onclick = () => { if (!BN) return; const f = $('#fade'), v = !BN.on; if (calm) return showBanners(v); f.classList.add('on'); setTimeout(() => { showBanners(v); f.classList.remove('on'); }, 300); };
