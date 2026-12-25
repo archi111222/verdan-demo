@@ -453,7 +453,7 @@ async function gAsk(q) {
     const m = GD.log.slice(-7).map(x => ({ ...x })); while (m.length && m[0].role !== 'user') m.shift(); m[0].content = brief() + '\n\nПосетитель: ' + m[0].content;
     const r = await askClaude(m, { cache: false, signal: GD.busy.signal, onText: ({ text: t }) => { p.textContent = t.split('>>>')[0].trim() || '…'; $('#glog').scrollTop = 1e6; } });
     const [a, tail = ''] = String(r.text || '').split('>>>'); text = a.trim(); keys = tail.split(/[\s,;]+/).filter(k => PRODUCTS[k]).slice(0, 3); if (!text) throw 0;
-  } catch (e) { if (e && e.name === 'AbortError') { d.remove(); GD.busy = null; $('#guide').classList.remove('busy'); return; } if (e && e.code === 'not_granted') askClaude = null; keys = lookup(q); text = keys.length ? 'Вот что нашлось в бутике по вашему вопросу.' : 'На свободные вопросы я отвечаю, когда страница открыта в Claude. Пока могу подсказать по быстрым вопросам ниже, а ещё в каталоге есть поиск и фильтры.'; }
+  } catch (e) { if (e && e.name === 'AbortError') { d.remove(); GD.busy = null; $('#guide').classList.remove('busy'); return; } if (e && e.code === 'not_granted') askClaude = null; keys = lookup(q); text = keys.length ? 'Вот что нашлось в бутике по вашему вопросу.' : 'На свободные вопросы я в этой версии не отвечаю. Могу подсказать по быстрым вопросам ниже, а ещё в каталоге есть поиск и фильтры.'; }
   GD.busy = null; $('#guide').classList.remove('busy'); p.textContent = text; gChips(d, keys); GD.log.push({ role: 'assistant', content: text }); speak(text);
 }
 function openGuide() {
