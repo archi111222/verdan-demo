@@ -40,7 +40,7 @@ let R; try { R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.2; R.autoClear = false;
 const post = makePost(R, { levels: touch ? 4 : 5, msaa: touch ? 0 : 4 }); if (Q.has('nopost')) post.on = false;
 let OUT = null;      // куда рисуется кадр: буфер постобработки или экран
-let dpr = Math.min(devicePixelRatio || 1, touch ? 1.6 : 2); if (TEST) dpr = 1;
+let dpr = Math.min(devicePixelRatio || 1, touch ? 1.6 : 1.5); if (TEST) dpr = 1;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .06, 1500);
 let W = 1, H = 1;
 
@@ -406,7 +406,8 @@ function draw(dt) {
   post.bloom = mode === 'inspect' || mode === 'stage' ? .045 : night ? .5 : .28; if (night) post.rays = 0;
   if (OUT) post.render(clock);
 }
-let last = 0, acc = 0, fr = 0; function loop(t) { requestAnimationFrame(loop); if (document.hidden) { last = t; return; } const raw = (t - last) / 1000, dt = Math.min(.05, raw); last = t; clock += dt; if (mode === 'walk') step(dt); draw(dt);
+let last = 0, acc = 0, fr = 0, seen = 0; for (const e of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(e, () => { seen = performance.now(); }, { passive: true, capture: true });
+function loop(t) { requestAnimationFrame(loop); if (document.hidden) { last = t; return; } const rest = mode === 'walk' && t - seen > 4000 && !me.walk && Math.hypot(me.vx || 0, me.vz || 0) < .05; if (t - last < (rest ? 30 : 13)) return; if (rest) acc = fr = 0; const raw = (t - last) / 1000, dt = Math.min(.05, raw); last = t; clock += dt; if (mode === 'walk') step(dt); draw(dt);
   if (mode === 'walk' && raw < .4) { acc += raw; if (++fr === 70) { const ms = acc / fr * 1000; if (ms > 27) { if (dpr > 1) { dpr = Math.max(1, dpr * .8); resize(); } else if (refl.use) refl.use = false; else if (post.on) post.on = false; else if (dpr > .75) { dpr = .75; resize(); } } acc = fr = 0; } } }
 
 
