@@ -474,8 +474,9 @@ $('#backb').onclick = () => closeInsp(); $('#ftag').onclick = () => ftagK && app
 const WEAR = ['spire', 'tower', 'sunrise', 'steps'], ME = { on: false, has: false, tx: null, busy: false }; let BN = null;
 const seg = () => `<span class="seg" role="group" aria-label="На ком показать"><button data-me="0" aria-pressed="${!ME.on}">Модель</button><button data-me="1" aria-pressed="${ME.on}">Вы</button></span>`;
 const twoImg = k => `<img src="img/m_${k}.webp" alt="${esc(PRODUCTS[k].name)} на человеке"><img class="me" src="img/me_${k}.webp" alt="">`;
-const wearPhoto = k => WEAR.includes(k) ? `<figure class="wr k-${k}"><div class="sx">${twoImg(k)}</div>${ME.has ? seg() : '<button class="see">Увидеть на себе</button>'}</figure>` : '';
-function wearBind(el) { el.querySelectorAll('.see').forEach(b => b.onclick = () => openMe()); el.querySelectorAll('[data-me]').forEach(b => b.onclick = () => setMe(b.dataset.me === '1')); }
+const wearPhoto = k => WEAR.includes(k) ? `<figure class="wr k-${k}"><div class="sx">${twoImg(k)}</div>${ME.has ? seg() : '<button class="see">Увидеть на себе</button>'}<button class="snap" data-snap="${k}">${CAM}Снимок с вами</button></figure>` : '';
+const CAM = '<svg viewBox="0 0 24 24"><path d="M4 8h3.200l1.500-2.200h6.600L16.800 8H20v10.500H4z"/><circle cx="12" cy="13" r="3.300"/></svg>';
+function wearBind(el) { el.querySelectorAll('[data-snap]').forEach(b => { b.onclick = () => snapMe(b.dataset.snap, b.closest('figure')); if (ME.has) snapImg(b.dataset.snap).catch(() => { }); }); el.querySelectorAll('.see').forEach(b => b.onclick = () => openMe()); el.querySelectorAll('[data-me]').forEach(b => b.onclick = () => setMe(b.dataset.me === '1')); }
 function setMe(on) {
   if (ME.on === on) return; ME.on = on; const B = document.body.classList; B.remove('sweep'); void document.body.offsetWidth; B.add('sweep'); B.toggle('onme', on); clearTimeout(setMe.t); setMe.t = setTimeout(() => B.remove('sweep'), 1900);
   document.querySelectorAll('[data-me]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.me === '1') === on)); BN?.swap(on, ME.tx, me.x, me.z);
@@ -602,8 +603,24 @@ function snapshot() {
   y -= 96; x.fillStyle = '#e9cfb0'; x.font = '500 50px Inter, sans-serif'; x.fillText(rub(p.price), SW / 2, y); y -= 84;
   x.fillStyle = 'rgba(255,255,255,.82)'; x.font = '400 36px Inter, sans-serif'; x.fillText(skinText(e.key), SW / 2, y); y -= 66;
   x.fillStyle = '#fff'; for (const l of wrap(p.name.replace(/(^|[\s«(])(а|но|с|со|из|на|и|в|для|по|от|к|у|о|не|без|за) /gi, '$1$2\u00a0'), '500 74px Jost, sans-serif', 900).reverse()) { x.fillText(l, SW / 2, y); y -= 86; }
-    shot.name = 'verdan-' + e.key + '.jpg';
+  shotOut(c, 'verdan-' + e.key + '.jpg');
+}
+function shotOut(c, name) {
+  shot.name = name;
   c.toBlob(b => { if (!b) return; if (shot.url) URL.revokeObjectURL(shot.url); shot.blob = b; shot.url = URL.createObjectURL(b); $('#shoti').src = shot.url; let can = false; try { can = !!navigator.canShare && navigator.canShare({ files: [new File([b], shot.name, { type: 'image/jpeg' })] }); } catch { } $('#shotsh').hidden = !can; $('#shots').textContent = 'Сохранить'; show('shot'); }, 'image/jpeg', .92);
+}
+const snapLoad = {}, snapImg = k => snapLoad[k] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete snapLoad[k]; no(); }; i.src = 'img/sn_' + k + '.webp'; });
+async function snapMe(key, fig) {
+  if (snapMe.busy) return; snapMe.busy = true; const p = PRODUCTS[key], SW = 1080, SH = 1920; if (!calm && fig) { fig.classList.remove('fl'); void fig.offsetWidth; fig.classList.add('fl'); }
+  try {
+    const [im] = await Promise.all([snapImg(key), document.fonts.load('500 66px Jost', 'Ая'), document.fonts.load('500 46px Inter', '0₽'), new Promise(r => setTimeout(r, calm ? 0 : 420))]);
+    const c = document.createElement('canvas'); c.width = SW; c.height = SH; const x = c.getContext('2d'), k0 = Math.max(SW / im.naturalWidth, SH / im.naturalHeight), iw = im.naturalWidth * k0, ih = im.naturalHeight * k0; x.imageSmoothingQuality = 'high'; x.drawImage(im, (SW - iw) / 2, (SH - ih) / 2, iw, ih);
+    let g = x.createLinearGradient(0, 0, 0, 340); g.addColorStop(0, 'rgba(22,13,7,.5)'); g.addColorStop(1, 'rgba(22,13,7,0)'); x.fillStyle = g; x.fillRect(0, 0, SW, 340);
+    g = x.createLinearGradient(0, SH - 560, 0, SH); g.addColorStop(0, 'rgba(22,13,7,0)'); g.addColorStop(.6, 'rgba(22,13,7,.6)'); g.addColorStop(1, 'rgba(22,13,7,.82)'); x.fillStyle = g; x.fillRect(0, SH - 560, SW, 560);
+    x.save(); const lw = 340, k = lw / 708; x.translate((SW - lw) / 2 - 122 * k, 130 - 46 * k); x.scale(k, k); x.fillStyle = '#fff'; x.fill(new Path2D(markPath(LOGO)), 'evenodd'); x.restore();
+    x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '500 66px Jost, sans-serif'; x.fillText(p.name, SW / 2, SH - 232, 960); x.fillStyle = '#f0d9bb'; x.font = '500 46px Inter, sans-serif'; x.fillText(rub(p.price), SW / 2, SH - 156);
+    shotOut(c, 'verdan-' + key + '-na-mne.jpg');
+  } catch { toast('Снимок не загрузился, попробуйте ещё раз'); } snapMe.busy = false;
 }
 $('#shotb').onclick = snapshot; $('#shotx').onclick = () => show('shot', false);
 $('#shots').onclick = () => { if (!shot.url) return; const a = document.createElement('a'); a.href = shot.url; a.download = shot.name; document.body.append(a); a.click(); a.remove(); $('#shots').textContent = 'Сохранено'; };
@@ -676,7 +693,7 @@ drawBag();
   resize(); try { await Promise.race([Promise.all([document.fonts.load('500 40px Jost', 'Кольца'), document.fonts.load('400 16px Inter', 'Кольца')]), new Promise(r => setTimeout(r, 2500))]); } catch { }
   try { await build(); } catch (e) { console.error(e); fail('Не удалось загрузить бутик'); return; }
   place(); animate(.016); document.body.classList.add('ready'); $('#go').disabled = false; $('#go').textContent = 'Войти';
-  if (TEST) { window.__t = { me, place, draw, animate, inspect, insp, exhibits, HALLS, R, THREE, scene, cam, pieces, closeInsp, visit, step, go, route, free, set mode(m) { mode = m; document.body.dataset.mode = m; }, get mode() { return mode; }, set clock(c) { clock = c; }, hit, approach, post, setNight, setMe, openMe, runMe, showBanners, ME, get BN() { return BN; }, get lounge() { return lounge3; }, st, atelier, skin, setSkin, PRODUCTS, show, drawCat, flt, openGuide,  get extras() { return extras; }, fav, setFav, openFav, openStage, closeStage, SG, snapshot, shot, pickHome, styleStep, styleGo, setFor, GHO, ghostFit, mm, setMap, world, closeAll, shelf3, bag, card, HOT }; document.title = 'done'; return; }
+  if (TEST) { window.__t = { me, place, draw, animate, inspect, insp, exhibits, HALLS, R, THREE, scene, cam, pieces, closeInsp, visit, step, go, route, free, set mode(m) { mode = m; document.body.dataset.mode = m; }, get mode() { return mode; }, set clock(c) { clock = c; }, hit, approach, post, setNight, setMe, openMe, runMe, showBanners, ME, snapMe, get BN() { return BN; }, get lounge() { return lounge3; }, st, atelier, skin, setSkin, PRODUCTS, show, drawCat, flt, openGuide,  get extras() { return extras; }, fav, setFav, openFav, openStage, closeStage, SG, snapshot, shot, pickHome, styleStep, styleGo, setFor, GHO, ghostFit, mm, setMap, world, closeAll, shelf3, bag, card, HOT }; document.title = 'done'; return; }
   requestAnimationFrame(t => { last = t; loop(t); });
   const enter = () => { if (mode !== 'intro') return; started = true; mode = 'walk'; document.body.dataset.mode = 'walk'; setSound(sound); if (!calm) go(0, -.4, 0, .02); setTimeout(() => mode === 'walk' && setHint(touch ? 'Проведите пальцем, чтобы осмотреться. Коснитесь пола или украшения, чтобы подойти' : 'Потяните мышью, чтобы осмотреться. Идите клавишами W A S D или кликните по полу'), 1800); setTimeout(() => setHint(), 11000); };
   $('#go').onclick = enter;
