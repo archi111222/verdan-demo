@@ -4,7 +4,7 @@ import { NAVE, HALL, HALLS } from './world.js';
 
 const TONE = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 // что висит: в галерее крупные кадры, в залах по одному на боковых стенах. c — кусок кадра [x0, y0, x1, y1], если нужен крупный план
-const NAVE_SET = [[-1, .55, 'spire'], [1, .55, 'tower'], [-1, -10.5, 'sunrise'], [1, -10.5, 'steps'], [-1, -21.5, 'day'], [1, -21.5, 'eve']];
+const NAVE_SET = [[-1, -10.5, 'spire'], [1, -10.5, 'tower'], [-1, .55, 'sunrise'], [1, .55, 'steps'], [-1, -21.5, 'day'], [1, -21.5, 'eve']];
 const HALL_SET = {
   rings: [{ s: 'about', k: 'grand' }, { m: 'spire', k: 'spire', c: [.02, .02, .66, .66] }], earrings: [{ s: 'ears', k: 'orbit' }, { m: 'tower', k: 'tower', c: [.34, .22, .98, .86] }],
   necklaces: [{ s: 'neck', k: 'sunrise' }, { m: 'sunrise', k: 'sunrise', c: [.17, 0, .87, .70] }], bracelets: [{ s: 'brac', k: 'broadway' }, { m: 'steps', k: 'steps', c: [.30, .06, .98, .74] }],
